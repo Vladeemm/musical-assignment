@@ -1,0 +1,45 @@
+CREATE TABLE IF NOT EXISTS musical_genres (
+	id SERIAL PRIMARY KEY,
+	genres VARCHAR(20) NOT NULL 	
+);
+
+CREATE TABLE IF NOT EXISTS vocalist (
+	id SERIAL PRIMARY KEY,
+	vocalist VARCHAR(60) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS vocalist_genres (
+	musical_genres_id INTEGER REFERENCES musical_genres(id),
+	vocalist_id INTEGER REFERENCES vocalist(id),
+	CONSTRAINT genres_vocalist PRIMARY KEY (musical_genres_id, vocalist_id)
+);
+CREATE TABLE IF NOT EXISTS music_album (
+    id SERIAL PRIMARY KEY,
+    album_name VARCHAR(60) NOT NULL,
+    album_release_year SMALLINT NOT NULL CHECK (album_release_year BETWEEN 1900 AND 2030)
+);
+
+CREATE TABLE IF NOT EXISTS album_vocalists (
+    vocalist_id INTEGER REFERENCES vocalist(id),
+    music_album_id INTEGER REFERENCES music_album(id),
+    CONSTRAINT vocalists_album PRIMARY KEY (vocalist_id, music_album_id)
+); 
+
+CREATE TABLE IF NOT EXISTS music_track (
+    id SERIAL PRIMARY KEY,
+    music_album_id INTEGER NOT NULL REFERENCES music_album(id),
+    name_music_track VARCHAR(80) NOT NULL,
+    execution_time SMALLINT NOT NULL CHECK (execution_time > 0 AND execution_time <= 3600)
+);
+
+CREATE TABLE IF NOT EXISTS collection_songs (
+   id SERIAL PRIMARY KEY,
+   name_collection VARCHAR(60) NOT NULL,
+   release_year SMALLINT NOT NULL CHECK (release_year BETWEEN 1900 AND 2030) 
+);
+
+CREATE TABLE IF NOT EXISTS collection_track (
+    collection_songs_id INTEGER REFERENCES collection_songs(id),
+    music_track_id INTEGER REFERENCES music_track(id),
+    CONSTRAINT track_collection PRIMARY KEY (collection_songs_id, music_track_id)
+);
